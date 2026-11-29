@@ -13,6 +13,16 @@ Copyright (C) 2026 MozzaBot This program is free software: you can redistribute 
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 
+const APP_CONFIG = window.APP_CONFIG || {};
+const DISPLAY_NAME = String(APP_CONFIG.collegeName || 'MRSM Langkawi');
+const DISPLAY_TIME_ZONE = String(APP_CONFIG.timeZone || 'Asia/Kuala_Lumpur');
+const DISPLAY_LOCALE = String(APP_CONFIG.locale || 'en-MY');
+const DISPLAY_DATE_LOCALE = String(APP_CONFIG.dateLocale || 'ms-MY');
+const PRAYER_TIMES_ENDPOINT = String(
+  APP_CONFIG.prayerTimesEndpoint || 'https://api.waktusolat.online/api/solat/KDH06'
+).trim();
+const PRAYER_TIMES_LABEL = String(APP_CONFIG.prayerTimesLabel || 'KDH06 Langkawi');
+
 function renderTickerAnnouncements(container, text) {
   const announcements = String(text || '').split('|').map((item) => item.trim()).filter(Boolean);
   const tickerNodes = [];
@@ -82,12 +92,16 @@ function loadYouTubeApi() {
   return window.youtubeApiPromise;
 }
 
-function renderDashboardAnnouncements(slides) {
+function renderDashboardAnnouncements(slides, indexes = {}) {
   for (const section of ['maktab', 'bwp']) {
     const card = document.querySelector(`.dashboard-announcement[data-section="${section}"]`);
-    const slide = [...slides].reverse().find((item) => (
+    const sectionSlides = [...slides].reverse().filter((item) => (
       String(item.caption || '').trim().toLowerCase() === section
+      && safeHttpsUrl(item.imageUrl)
     ));
+    const slide = sectionSlides.length
+      ? sectionSlides[(indexes[section] || 0) % sectionSlides.length]
+      : null;
     const image = card.querySelector('img');
     const title = card.querySelector('h3');
     const message = card.querySelector('.announcement-message');
@@ -96,11 +110,20 @@ function renderDashboardAnnouncements(slides) {
     card.classList.toggle('has-image', Boolean(imageUrl));
     image.hidden = !imageUrl;
     if (imageUrl) {
-      image.src = imageUrl;
+      if (image.dataset.currentUrl !== imageUrl) {
+        image.dataset.currentUrl = imageUrl;
+        image.src = imageUrl;
+        card.classList.remove('is-sliding');
+        void card.offsetWidth;
+        card.classList.add('is-sliding');
+        image.addEventListener('animationend', () => card.classList.remove('is-sliding'), { once: true });
+      }
       image.alt = slide?.title || `${section.toUpperCase()} announcement`;
     } else {
       image.removeAttribute('src');
+      delete image.dataset.currentUrl;
       image.alt = '';
+      card.classList.remove('is-sliding');
     }
 
     title.textContent = slide?.title || 'No announcement';
@@ -130,8 +153,8 @@ function renderTimetable(urlValue) {
   }
 }
 
-const KDH06_PRAYER_ENDPOINT = 'https://api.waktusolat.online/api/solat/KDH06';
-const MALAYSIA_TIME_ZONE = 'Asia/Kuala_Lumpur';
+const KDH06_PRAYER_ENDPOINT = PRAYER_TIMES_ENDPOINT;
+const MALAYSIA_TIME_ZONE = DISPLAY_TIME_ZONE;
 const HIJRI_MONTHS_MS = [
   'Muharam', 'Safar', 'Rabiulawal', 'Rabiulakhir', 'Jamadilawal', 'Jamadilakhir',
   'Rejab', 'Syaaban', 'Ramadan', 'Syawal', 'Zulkaedah', 'Zulhijjah'
@@ -326,7 +349,7 @@ async function updatePrayerTimes() {
     if (hijriDate) {
       hijriDate.textContent = formatHijriDate(today.hijri);
     }
-    status.textContent = 'KDH06 Langkawi';
+    status.textContent = PRAYER_TIMES_LABEL;
     updatePrayerCountdown(today);
   } catch (error) {
     status.textContent = 'Prayer times unavailable';
@@ -353,6 +376,8 @@ async function initFeedDisplayPage() {
   const solatEventBanner = document.getElementById('overlay-solat-event-banner');
   const solatEventTitle = document.getElementById('overlay-solat-event-title');
   const solatEventImage = document.getElementById('overlay-solat-event-image');
+  const announcementIndexes = { maktab: 0, bwp: 0 };
+  let announcementTimerId = null;
   let displayData = { slides: [], slidingText: '', settings: {}, events: [] };
   let slides = displayData.slides;
   let events = displayData.events;
@@ -396,15 +421,15 @@ async function initFeedDisplayPage() {
 
   function updateSolatOverlayClock() {
     const now = new Date();
-    solatClock.textContent = new Intl.DateTimeFormat('en-MY', {
-      timeZone: 'Asia/Kuala_Lumpur',
+    solatClock.textContent = new Intl.DateTimeFormat(DISPLAY_LOCALE, {
+      timeZone: DISPLAY_TIME_ZONE,
       hour: '2-digit',
       minute: '2-digit',
       second: '2-digit',
       hour12: true
     }).format(now);
-    solatDate.textContent = new Intl.DateTimeFormat('ms-MY', {
-      timeZone: 'Asia/Kuala_Lumpur',
+    solatDate.textContent = new Intl.DateTimeFormat(DISPLAY_DATE_LOCALE, {
+      timeZone: DISPLAY_TIME_ZONE,
       weekday: 'long',
       day: 'numeric',
       month: 'long',
@@ -428,7 +453,7 @@ async function initFeedDisplayPage() {
       time.textContent = String(schedule[key] || '--:--').slice(0, 5);
     });
     hijriDate.textContent = formatHijriDate(schedule.hijri);
-    solatStatus.textContent = 'KDH06 Langkawi';
+    solatStatus.textContent = PRAYER_TIMES_LABEL;
     updateSolatOverlayClock();
   }
 
@@ -616,14 +641,14 @@ async function initFeedDisplayPage() {
 
   function updateClockAndDate() {
     const now = new Date();
-    clock.textContent = new Intl.DateTimeFormat('en-MY', {
-      timeZone: 'Asia/Kuala_Lumpur',
+    clock.textContent = new Intl.DateTimeFormat(DISPLAY_LOCALE, {
+      timeZone: DISPLAY_TIME_ZONE,
       hour: '2-digit',
       minute: '2-digit',
       hour12: true
     }).format(now);
-    gregorianDate.textContent = new Intl.DateTimeFormat('ms-MY', {
-      timeZone: 'Asia/Kuala_Lumpur',
+    gregorianDate.textContent = new Intl.DateTimeFormat(DISPLAY_DATE_LOCALE, {
+      timeZone: DISPLAY_TIME_ZONE,
       weekday: 'long',
       day: 'numeric',
       month: 'long',
@@ -651,8 +676,8 @@ async function initFeedDisplayPage() {
       return;
     }
 
-    const formatter = new Intl.DateTimeFormat('en-MY', {
-      timeZone: 'Asia/Kuala_Lumpur',
+    const formatter = new Intl.DateTimeFormat(DISPLAY_LOCALE, {
+      timeZone: DISPLAY_TIME_ZONE,
       day: 'numeric',
       month: 'short',
       hour: 'numeric',
@@ -672,7 +697,7 @@ async function initFeedDisplayPage() {
   }
 
   function applyDashboardData() {
-    renderDashboardAnnouncements(slides);
+    renderDashboardAnnouncements(slides, announcementIndexes);
     renderTimetable(displayData.settings.timetableUrl);
     renderCalendarEvents();
     if (slidingText) {
@@ -852,7 +877,7 @@ async function initFeedDisplayPage() {
       const image = document.createElement('img');
       image.className = `announcement-image template-${slide.template}`;
       image.src = safeHttpsUrl(slide.imageUrl);
-      image.alt = slide.title || 'MRSM Langkawi announcement';
+      image.alt = slide.title || `${DISPLAY_NAME} announcement`;
       image.draggable = false;
       youtubeMount.hidden = true;
       slideLayer.hidden = false;
@@ -877,6 +902,7 @@ async function initFeedDisplayPage() {
   window.addEventListener('pagehide', () => {
     cleanupVideoSources();
     pauseYouTubePlayer();
+    window.clearInterval(announcementTimerId);
   });
   if (soundToggle) {
     soundToggle.addEventListener('click', () => void toggleEventSound());
@@ -884,6 +910,11 @@ async function initFeedDisplayPage() {
   }
   void updatePrayerTimes();
   window.setInterval(updatePrayerTimes, 60 * 60 * 1000);
+  announcementTimerId = window.setInterval(() => {
+    announcementIndexes.maktab += 1;
+    announcementIndexes.bwp += 1;
+    renderDashboardAnnouncements(slides, announcementIndexes);
+  }, 8000);
   updateEventCountdown();
   window.setInterval(updateEventCountdown, 1000);
   showCurrent();
@@ -925,9 +956,9 @@ async function initFeedDisplayPage() {
   window.setInterval(() => void refreshDisplayFeed(), 10000);
 }
 
-const BACKEND_API_BASE = 'https://gapim.onrender.com';
-const BACKEND_DATA_ENDPOINT = '/infositemrsm/lgk';
-const BACKEND_SAVE_ENDPOINT = BACKEND_DATA_ENDPOINT;
+const BACKEND_API_BASE = String(APP_CONFIG.backendApiBase || 'https://gapim.onrender.com');
+const BACKEND_DATA_ENDPOINT = String(APP_CONFIG.backendDataPath || '/infositemrsm/lgk');
+const BACKEND_SAVE_ENDPOINT = String(APP_CONFIG.backendSavePath || BACKEND_DATA_ENDPOINT);
 let lastBackendError = null;
 
 function normalizeSlide(slide = {}) {
@@ -1179,14 +1210,14 @@ async function initSolatPage() {
 
   function updateClock() {
     const now = new Date();
-    clock.textContent = new Intl.DateTimeFormat('en-MY', {
+    clock.textContent = new Intl.DateTimeFormat(DISPLAY_LOCALE, {
       timeZone: MALAYSIA_TIME_ZONE,
       hour: '2-digit',
       minute: '2-digit',
       second: '2-digit',
       hour12: true
     }).format(now);
-    gregorianDate.textContent = new Intl.DateTimeFormat('ms-MY', {
+    gregorianDate.textContent = new Intl.DateTimeFormat(DISPLAY_DATE_LOCALE, {
       timeZone: MALAYSIA_TIME_ZONE,
       weekday: 'long',
       day: 'numeric',
@@ -1216,7 +1247,7 @@ async function initSolatPage() {
     hijriDate.textContent = formatHijriDate(schedule.hijri);
     currentPrayerSchedule = schedule;
     updatePrayerCountdown(schedule);
-    status.textContent = 'KDH06 Langkawi';
+    status.textContent = PRAYER_TIMES_LABEL;
   }
 
   async function loadSchedule() {
@@ -1333,6 +1364,7 @@ async function initAdminPage() {
   const announcementImageInput = document.getElementById('announcement-image');
   const announcementSectionInput = document.getElementById('announcement-section');
   const announcementDurationInput = document.getElementById('announcement-duration');
+  const announcementAddToCarouselInput = document.getElementById('announcement-add-to-carousel');
   const tickerDurationInput = document.getElementById('ticker-duration');
   const timetableInput = document.getElementById('timetable-url');
   const eventForm = document.getElementById('event-form');
@@ -1490,7 +1522,9 @@ async function initAdminPage() {
     event.preventDefault();
     const title = announcementTitleInput.value.trim();
     const section = announcementSectionInput.value;
-    slides = slides.filter((slide) => String(slide.caption || '').trim().toLowerCase() !== section);
+    if (!announcementAddToCarouselInput.checked) {
+      slides = slides.filter((slide) => String(slide.caption || '').trim().toLowerCase() !== section);
+    }
     slides.push(normalizeSlide({
       title,
       message: announcementMessageInput.value.trim() || title,
@@ -1556,25 +1590,31 @@ async function initAdminPage() {
 
   document.getElementById('clear-btn').addEventListener('click', () => videoForm.reset());
   document.getElementById('clear-announcement-btn').addEventListener('click', () => announcementForm.reset());
-  document.getElementById('export-btn').addEventListener('click', () => {
-    importJson.value = JSON.stringify({ slides, events, settings }, null, 2);
-  });
-  document.getElementById('import-btn').addEventListener('click', async () => {
-    try {
-      const parsed = JSON.parse(importJson.value);
-      slides = slidesFromFeed(parsed).map(normalizeSlide);
-      events = Array.isArray(parsed.events) ? parsed.events.map(normalizeEvent) : events;
-      settings = { ...settings, ...(parsed.settings || {}) };
-      const tickerText = parsed.slidingText || parsed.newsText || settings.slidingText || settings.footerNews || '';
-      settings.footerNews = tickerText;
-      settings.slidingText = tickerText;
-      updateSlideList();
-      updateEventList();
-      await saveFeed();
-    } catch (error) {
-      setStatus(`Import failed: ${error.message}`, 'error');
-    }
-  });
+  const exportButton = document.getElementById('export-btn');
+  const importButton = document.getElementById('import-btn');
+  if (exportButton && importJson) {
+    exportButton.addEventListener('click', () => {
+      importJson.value = JSON.stringify({ slides, events, settings }, null, 2);
+    });
+  }
+  if (importButton && importJson) {
+    importButton.addEventListener('click', async () => {
+      try {
+        const parsed = JSON.parse(importJson.value);
+        slides = slidesFromFeed(parsed).map(normalizeSlide);
+        events = Array.isArray(parsed.events) ? parsed.events.map(normalizeEvent) : events;
+        settings = { ...settings, ...(parsed.settings || {}) };
+        const tickerText = parsed.slidingText || parsed.newsText || settings.slidingText || settings.footerNews || '';
+        settings.footerNews = tickerText;
+        settings.slidingText = tickerText;
+        updateSlideList();
+        updateEventList();
+        await saveFeed();
+      } catch (error) {
+        setStatus(`Import failed: ${error.message}`, 'error');
+      }
+    });
+  }
 
   const backendData = await fetchBackendData();
   slides = slidesFromFeed(backendData).map(normalizeSlide);
@@ -1596,6 +1636,14 @@ async function initAdminPage() {
 }
 
 window.addEventListener('DOMContentLoaded', () => {
+  document.querySelectorAll('[data-school-name]').forEach((element) => {
+    element.textContent = DISPLAY_NAME;
+  });
+  if (document.body.classList.contains('solat-page')) {
+    document.title = `Jom Solat | ${DISPLAY_NAME}`;
+  } else if (document.body.classList.contains('display-page')) {
+    document.title = `${DISPLAY_NAME} | InfoSiteMRSM`;
+  }
   if (document.body.classList.contains('display-page')) {
     void initFeedDisplayPage();
   }

@@ -2,6 +2,13 @@
 
 MRSM Langkawi information display and admin page.
 
+## School configuration
+
+Edit `config.js` to change the school name, timezone, locale, backend feed
+endpoints, or prayer-times source. This file is loaded by the display and
+prayer-times pages. It is public browser configuration; do not put passwords,
+API secrets, or other credentials in it.
+
 ## Backend feed template
 
 The display and admin page use `https://gapim.onrender.com/infositemrsm/lgk`.
@@ -17,9 +24,13 @@ Keep the whole document when saving, including `slides`, `events`, and `settings
 Each slide can contain `title`, `message`, `imageUrl`, `videoUrl`, `caption`,
 and `template`. Use `caption: "maktab"` or `"bwp"` for a picture announcement;
 submitting an updated announcement replaces the existing item for that
-section. `settings.timetableUrl` is the public HTTPS embed URL. The ticker is
+section by default; enable **Keep previous pictures and add this as a carousel
+slide** in the admin editor to keep existing pictures. `settings.timetableUrl`
+is the public HTTPS embed URL. The ticker is
 available as `settings.footerNews` (also mirrored to `settings.slidingText`,
 top-level `slidingText`, and `newsText` for compatibility).
+The display cycles through multiple image slides with the same `maktab` or
+`bwp` caption.
 
 Each event has an `id`, `title`, `startsAt` ISO timestamp (with the
 `+08:00` Kuala Lumpur offset), and optional `pinnedImageUrl`. Add and manage

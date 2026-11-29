@@ -16,6 +16,9 @@
   <body class="display-page">
     <main class="display-screen" aria-label="MRSM information display">
       <div class="dashboard-shell">
+        <header class="school-heading">
+          <h1 data-school-name>MRSM LANGKAWI</h1>
+        </header>
         <div class="display-grid">
           <aside class="calendar-rail" aria-label="Calendar and countdown">
             <section class="dashboard-card calendar-card">
@@ -46,7 +49,7 @@
             </h2>
             <div id="media-stage" class="media-stage">
               <div id="empty-state" class="display-empty-state" aria-live="polite">
-                <p class="empty-eyebrow">MRSM LANGKAWI</p>
+                <p class="empty-eyebrow" data-school-name>MRSM LANGKAWI</p>
                 <h1>Welcome</h1>
                 <p>Videos and updates will appear here.</p>
               </div>
@@ -129,7 +132,7 @@
       <section class="solat-shell solat-overlay-shell" role="dialog" aria-modal="true" aria-labelledby="solat-overlay-title">
         <header class="solat-header">
           <div>
-            <p class="solat-eyebrow">MRSM LANGKAWI</p>
+            <p class="solat-eyebrow" data-school-name>MRSM LANGKAWI</p>
             <h1 id="solat-overlay-title">Jom Solat</h1>
           </div>
           <div class="solat-overlay-actions">
@@ -178,6 +181,7 @@
         </section>
       </section>
     </div>
+    <script src="config.js"></script>
     <script src="script.js"></script>
   </body>
 </html>

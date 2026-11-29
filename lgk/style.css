@@ -2996,3 +2996,119 @@ body.display-page .ticker-footer .sliding-text {
   }
 }
 
+.dashboard-shell {
+  grid-template-rows: auto minmax(0, 1fr) clamp(112px, 15vh, 160px) clamp(44px, 6vh, 60px) auto;
+}
+
+.school-heading {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  min-height: 34px;
+  padding: 4px clamp(12px, 1.4vw, 20px);
+  border-left: 3px solid #45c6c1;
+  border-bottom: 1px solid rgba(151, 185, 218, 0.13);
+  color: #e7f2fc;
+}
+
+.school-heading h1 {
+  overflow: hidden;
+  margin: 0;
+  font-family: inherit;
+  font-size: clamp(0.82rem, 1.15vw, 1.2rem);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-overflow: ellipsis;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.display-grid {
+  grid-template-columns: minmax(130px, 0.7fr) minmax(0, 2fr) minmax(280px, 1.45fr);
+}
+
+.video-panel {
+  grid-template-rows: 40px auto;
+  aspect-ratio: auto;
+}
+
+.video-panel .media-stage {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+}
+
+.information-panel {
+  align-content: center;
+}
+
+.announcement-cards {
+  gap: clamp(10px, 1.2vw, 16px);
+}
+
+.dashboard-announcement {
+  aspect-ratio: 2 / 1;
+}
+
+.dashboard-announcement.is-sliding img {
+  animation: announcement-slide-in 500ms ease both;
+}
+
+@keyframes announcement-slide-in {
+  from {
+    transform: translateX(8%);
+    opacity: 0.35;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+.utility-grid {
+  height: clamp(112px, 15vh, 160px);
+}
+
+.timetable-card {
+  height: 100%;
+}
+
+@media (max-width: 900px) {
+  .dashboard-shell {
+    grid-template-rows: auto auto auto auto auto;
+  }
+
+  .display-grid {
+    grid-template-columns: minmax(130px, 0.75fr) minmax(0, 2fr);
+  }
+
+  .utility-grid {
+    height: auto;
+    min-height: 140px;
+  }
+
+  .timetable-card {
+    height: auto;
+  }
+}
+
+@media (max-width: 560px) {
+  .display-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.admin-card label.checkbox-label {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.admin-card input[type="checkbox"] {
+  flex: 0 0 auto;
+  width: 1rem;
+  min-height: 1rem;
+  margin: 0;
+  accent-color: #45c6c1;
+}
+

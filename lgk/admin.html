@@ -97,6 +97,10 @@
                 min="4"
                 value="4"
             /></label>
+            <label class="checkbox-label">
+              <input id="announcement-add-to-carousel" type="checkbox" />
+              Keep previous pictures and add this as a carousel slide
+            </label>
             <div class="button-row">
               <button class="button button-primary" type="submit">
                 Save announcement</button
@@ -178,28 +182,14 @@
           <p class="eyebrow">CONTENT LIBRARY</p>
           <h2>Saved videos</h2>
           <div id="slide-list" class="slide-list"></div>
-          <div class="list-footer">
-            <button
-              class="button button-secondary"
-              type="button"
-              id="export-btn"
-            >
-              Export JSON</button
-            ><button
-              class="button button-secondary"
-              type="button"
-              id="import-btn"
-            >
-              Import JSON
-            </button>
-          </div>
         </div>
       </section>
     </main>
+    <script src="config.js"></script>
     <script src="script.js"></script>
 
     <!--Start of Tawk.to Script-->
-    <script type="text/javascript">
+    <!--<script type="text/javascript">
       var Tawk_API=Tawk_API||{}, Tawk_LoadStart=new Date();
       (function(){
       var s1=document.createElement("script"),s0=document.getElementsByTagName("script")[0];
@@ -210,7 +200,7 @@
       s0.parentNode.insertBefore(s1,s0);
       })();
     </script>
-    <!--End of Tawk.to Script-->
+    <!--End of Tawk.to Script-->-->
 
     <footer class="brand-footer">
           <span>&copy; 2026 MozzaBot &middot; InfoSiteMRSM</span>
