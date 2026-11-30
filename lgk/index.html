@@ -183,5 +183,77 @@
     </div>
     <script src="config.js"></script>
     <script src="script.js"></script>
+
+    <!-- bulletproof vest-->
+     <script>
+  (function () {
+    var CHECK_INTERVAL_MS = 60000;          // Check for new commits every 60 seconds
+    var REQUEST_TIMEOUT_MS = 10000;         // Abort hanging requests after 10 seconds
+    var DAILY_REBOOT_MS = 24 * 60 * 60 * 1000; // Hard refresh once every 24 hours to clear TV RAM
+
+    var initialVersion = null;
+    var isChecking = false;
+
+    function hardReload() {
+      // Appending a query string forces LG webOS to bypass local disk cache on reload
+      var baseUrl = window.location.href.split('?')[0];
+      window.location.replace(baseUrl + '?r=' + new Date().getTime());
+    }
+
+    function checkVersion() {
+      if (isChecking) return; // Prevent pile-up if Wi-Fi lags
+      isChecking = true;
+
+      var xhr = new XMLHttpRequest();
+      xhr.open('GET', '/api/version?t=' + new Date().getTime(), true);
+      xhr.timeout = REQUEST_TIMEOUT_MS;
+
+      xhr.onreadystatechange = function () {
+        if (xhr.readyState !== 4) return;
+        isChecking = false;
+
+        if (xhr.status === 200) {
+          try {
+            var data = JSON.parse(xhr.responseText);
+            if (!data || !data.version) return;
+
+            if (!initialVersion) {
+              initialVersion = data.version;
+              return;
+            }
+
+            if (data.version !== initialVersion) {
+              hardReload();
+            }
+          } catch (e) {
+            // Ignore malformed JSON (e.g., captive portal or router error page)
+          }
+        }
+      };
+
+      xhr.ontimeout = function () {
+        isChecking = false;
+      };
+
+      xhr.onerror = function () {
+        isChecking = false;
+      };
+
+      try {
+        xhr.send();
+      } catch (e) {
+        isChecking = false;
+      }
+    }
+
+    // 1. Start version polling
+    checkVersion();
+    setInterval(checkVersion, CHECK_INTERVAL_MS);
+
+    // 2. Schedule a 24-hour maintenance reload to prevent LG webOS memory leaks
+    setTimeout(hardReload, DAILY_REBOOT_MS);
+  })();
+</script>
+
   </body>
 </html>
