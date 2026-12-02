@@ -51,6 +51,8 @@ video fails to start or stops progressing for 15 seconds, the display skips
 to the next slide. The playlist advances when a video ends (including a
 fallback for TV browsers that omit the ended event) and wraps back to its
 first item after the last slide. The display loads only the active video.
+Opening `index.html` directly first shows `intro.html`, which then opens the
+display. The admin page's **Open display** link uses the same intro.
 
 In the admin page's **Saved videos** list, use **Move up** and **Move down**
 to change playback order; each change is saved to the backend. Use **Preview**

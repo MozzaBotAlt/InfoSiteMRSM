@@ -127,6 +127,9 @@ function safeHttpsUrl(value) {
 function renderTimetable(urlValue) {
   const frame = document.getElementById('timetable-frame');
   const placeholder = document.getElementById('timetable-placeholder');
+  if (!frame || !placeholder) {
+    return;
+  }
   const url = safeHttpsUrl(urlValue);
   frame.hidden = !url;
   placeholder.hidden = Boolean(url);
@@ -403,6 +406,15 @@ async function initFeedDisplayPage() {
 
   function watchVideoProgress(video, playback) {
     if (playback !== playbackId || stage.querySelector('video') !== video) {
+      return;
+    }
+    if (
+      video.ended
+      || (Number.isFinite(video.duration) && video.duration > 0
+        && video.currentTime > 0
+        && video.currentTime >= video.duration - 0.25)
+    ) {
+      advance(playback);
       return;
     }
     window.clearTimeout(videoStallTimerId);
@@ -740,11 +752,24 @@ async function initFeedDisplayPage() {
         video.autoplay = true;
         video.muted = false;
         video.playsInline = true;
+        video.setAttribute('webkit-playsinline', '');
+        video.preload = 'metadata';
         video.addEventListener('ended', () => advance(playback), { once: true });
-        video.addEventListener('playing', () => watchVideoProgress(video, playback));
+        video.addEventListener('playing', () => {
+          videoAudioToggle.hidden = true;
+          watchVideoProgress(video, playback);
+        });
         video.addEventListener('timeupdate', () => watchVideoProgress(video, playback));
-        video.addEventListener('waiting', () => watchVideoProgress(video, playback));
-        video.addEventListener('stalled', () => watchVideoProgress(video, playback));
+        video.addEventListener('waiting', () => {
+          if (!videoStallTimerId) {
+            watchVideoProgress(video, playback);
+          }
+        });
+        video.addEventListener('stalled', () => {
+          if (!videoStallTimerId) {
+            watchVideoProgress(video, playback);
+          }
+        });
         video.addEventListener('error', () => {
           if (playback === playbackId) {
             console.warn('Video playback failed; skipping to the next slide.', video.error);
@@ -753,21 +778,30 @@ async function initFeedDisplayPage() {
         }, { once: true });
         stage.replaceChildren(video);
         watchVideoProgress(video, playback);
-        void video.play().then(() => {
-          videoAudioToggle.hidden = true;
-        }).catch((error) => {
-          videoAudioToggle.hidden = false;
-          if (error.name === 'NotAllowedError') {
-            video.muted = true;
-            void video.play().catch((fallbackError) => {
-              console.warn('Muted video autoplay was blocked.', fallbackError);
-              advance(playback);
-            });
+        function handlePlaybackResult(result, mutedFallback = false) {
+          if (!result || typeof result.then !== 'function') {
             return;
           }
-          console.warn('Video autoplay failed.', error);
+          result.catch((error) => {
+            if (playback !== playbackId) {
+              return;
+            }
+            videoAudioToggle.hidden = false;
+            if (error.name === 'NotAllowedError' && !mutedFallback) {
+              video.muted = true;
+              handlePlaybackResult(video.play(), true);
+              return;
+            }
+            console.warn('Video autoplay failed; skipping to the next slide.', error);
+            advance(playback);
+          });
+        }
+        try {
+          handlePlaybackResult(video.play());
+        } catch (error) {
+          console.warn('Video playback could not be started; skipping to the next slide.', error);
           advance(playback);
-        });
+        }
       } else {
         stage.replaceChildren(emptyState);
       }
@@ -1251,6 +1285,10 @@ async function initAdminPage() {
   const announcementForm = document.getElementById('announcement-form');
   const settingsForm = document.getElementById('settings-form');
   const slideList = document.getElementById('slide-list');
+  const mediaPreview = document.getElementById('media-preview');
+  const mediaPreviewTitle = document.getElementById('media-preview-title');
+  const mediaPreviewStage = document.getElementById('media-preview-stage');
+  const mediaPreviewClose = document.getElementById('media-preview-close');
   const status = document.getElementById('admin-status');
   const importJson = document.getElementById('import-json');
   const footerNewsInput = document.getElementById('footer-news');
@@ -1300,17 +1338,40 @@ async function initAdminPage() {
       details.textContent = slide.videoUrl ? 'Video' : 'Picture';
       info.append(title, details);
 
+      const actions = document.createElement('div');
+      actions.className = 'slide-actions';
+      const previewButton = document.createElement('button');
+      previewButton.type = 'button';
+      previewButton.className = 'button button-secondary';
+      previewButton.textContent = 'Preview';
+      previewButton.dataset.action = 'preview';
+      previewButton.dataset.index = String(index);
+
+      const moveUpButton = document.createElement('button');
+      moveUpButton.type = 'button';
+      moveUpButton.className = 'button button-secondary';
+      moveUpButton.textContent = 'Move up';
+      moveUpButton.dataset.action = 'move-up';
+      moveUpButton.dataset.index = String(index);
+      moveUpButton.disabled = index === 0;
+
+      const moveDownButton = document.createElement('button');
+      moveDownButton.type = 'button';
+      moveDownButton.className = 'button button-secondary';
+      moveDownButton.textContent = 'Move down';
+      moveDownButton.dataset.action = 'move-down';
+      moveDownButton.dataset.index = String(index);
+      moveDownButton.disabled = index === slides.length - 1;
+
       const removeButton = document.createElement('button');
       removeButton.type = 'button';
       removeButton.className = 'button button-secondary';
       removeButton.textContent = 'Delete';
-      removeButton.addEventListener('click', async () => {
-        slides.splice(index, 1);
-        updateSlideList();
-        await saveFeed();
-      });
+      removeButton.dataset.action = 'delete';
+      removeButton.dataset.index = String(index);
 
-      card.append(info, removeButton);
+      actions.append(previewButton, moveUpButton, moveDownButton, removeButton);
+      card.append(info, actions);
       slideList.appendChild(card);
     });
     if (!slides.length) {
@@ -1320,6 +1381,80 @@ async function initAdminPage() {
       slideList.appendChild(empty);
     }
   }
+
+  function closeMediaPreview() {
+    mediaPreviewStage.querySelectorAll('video').forEach((video) => {
+      video.pause();
+      video.removeAttribute('src');
+      video.load();
+    });
+    mediaPreviewStage.replaceChildren();
+    mediaPreview.hidden = true;
+  }
+
+  function showMediaPreview(slide) {
+    closeMediaPreview();
+    mediaPreviewTitle.textContent = slide.title || 'Media preview';
+    const videoId = youtubeVideoId(slide.videoUrl);
+    const videoUrl = safeHttpsUrl(slide.videoUrl);
+    const imageUrl = safeHttpsUrl(slide.imageUrl);
+    let media;
+
+    if (videoId) {
+      media = document.createElement('iframe');
+      media.title = `Preview: ${slide.title || 'YouTube video'}`;
+      media.loading = 'lazy';
+      media.referrerPolicy = 'strict-origin-when-cross-origin';
+      media.allow = 'encrypted-media; picture-in-picture; fullscreen';
+      media.src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(videoId)}?controls=1&playsinline=1&rel=0`;
+    } else if (videoUrl) {
+      media = document.createElement('video');
+      media.controls = true;
+      media.playsInline = true;
+      media.preload = 'metadata';
+      media.src = videoUrl;
+    } else if (imageUrl) {
+      media = document.createElement('img');
+      media.src = imageUrl;
+      media.alt = slide.title || 'Media preview';
+    } else {
+      setStatus('This media item has no valid HTTPS media URL.', 'error');
+      return;
+    }
+
+    mediaPreviewStage.replaceChildren(media);
+    mediaPreview.hidden = false;
+    mediaPreview.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  }
+
+  slideList.addEventListener('click', async (event) => {
+    const button = event.target.closest('button[data-action]');
+    if (!button || !slideList.contains(button)) {
+      return;
+    }
+    const index = Number(button.dataset.index);
+    if (!Number.isInteger(index) || index < 0 || index >= slides.length) {
+      return;
+    }
+
+    if (button.dataset.action === 'preview') {
+      showMediaPreview(slides[index]);
+      return;
+    }
+    if (button.dataset.action === 'delete') {
+      slides.splice(index, 1);
+    } else if (button.dataset.action === 'move-up' && index > 0) {
+      [slides[index - 1], slides[index]] = [slides[index], slides[index - 1]];
+    } else if (button.dataset.action === 'move-down' && index < slides.length - 1) {
+      [slides[index], slides[index + 1]] = [slides[index + 1], slides[index]];
+    } else {
+      return;
+    }
+    updateSlideList();
+    await saveFeed();
+  });
+  mediaPreviewClose.addEventListener('click', closeMediaPreview);
+  window.addEventListener('pagehide', closeMediaPreview, { once: true });
 
   function resetEventForm() {
     editingEventId = '';

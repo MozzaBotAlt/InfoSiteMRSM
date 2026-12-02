@@ -144,6 +144,9 @@ function safeHttpsUrl(value) {
 function renderTimetable(urlValue) {
   const frame = document.getElementById('timetable-frame');
   const placeholder = document.getElementById('timetable-placeholder');
+  if (!frame || !placeholder) {
+    return;
+  }
   const url = safeHttpsUrl(urlValue);
   frame.hidden = !url;
   placeholder.hidden = Boolean(url);
@@ -977,10 +980,13 @@ async function initFeedDisplayPage() {
   updateClockAndDate();
   window.setInterval(updateClockAndDate, 30000);
   videoAudioToggle.addEventListener('click', enableCurrentVideoAudio);
-  document.querySelector('.solat-link').addEventListener('click', (event) => {
-    event.preventDefault();
-    showSolatView(null);
-  });
+  const solatLink = document.querySelector('.solat-link');
+  if (solatLink) {
+    solatLink.addEventListener('click', (event) => {
+      event.preventDefault();
+      showSolatView(null);
+    });
+  }
   solatOverlay.querySelector('.solat-overlay-close').addEventListener('click', closeSolatView);
   window.addEventListener('pagehide', () => {
     cleanupVideoSources();

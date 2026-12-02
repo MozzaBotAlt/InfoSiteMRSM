@@ -8,6 +8,11 @@
     <title>College Display</title>
     <link rel="stylesheet" href="style.css" />
     <meta http-equiv="refresh" content="3000" />
+    <script>
+      if (new URLSearchParams(window.location.search).get('fromIntro') !== '1') {
+        window.location.replace('intro.html');
+      }
+    </script>
   </head>
   <body class="display-page">
     <main class="display-screen" aria-label="College information display">

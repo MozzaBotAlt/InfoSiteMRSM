@@ -17,7 +17,7 @@
             embed.
           </p>
         </div>
-        <a class="button button-secondary" href="index.html">Open display</a>
+        <a class="button button-secondary" href="intro.html">Open display</a>
       </header>
       <p id="admin-status" class="admin-status" role="status" aria-live="polite"></p>
       <section class="admin-grid">
@@ -177,6 +177,15 @@
           <p class="eyebrow">CONTENT LIBRARY</p>
           <h2>Saved videos</h2>
           <div id="slide-list" class="slide-list"></div>
+          <div id="media-preview" class="media-preview" hidden>
+            <div class="media-preview-header">
+              <strong id="media-preview-title"></strong>
+              <button id="media-preview-close" class="button button-secondary" type="button">
+                Close preview
+              </button>
+            </div>
+            <div id="media-preview-stage" class="media-preview-stage"></div>
+          </div>
           <div class="list-footer">
             <button
               class="button button-secondary"
