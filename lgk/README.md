@@ -46,7 +46,15 @@ payload template, not the hosted API's server or database implementation.
 Serve the display over HTTP(S), not by opening `index.html` as a local file:
 YouTube requires an HTTP referrer to play embedded videos. The display tries
 to autoplay videos with sound; browsers that block audible autoplay fall back
-to muted playback, and **Enable audio** can be used to turn sound on.
+to muted playback, and **Enable audio** can be used to turn sound on. If a
+video fails to start or stops progressing for 15 seconds, the display skips
+to the next slide. The playlist advances when a video ends (including a
+fallback for TV browsers that omit the ended event) and wraps back to its
+first item after the last slide. The display loads only the active video.
+
+In the admin page's **Saved videos** list, use **Move up** and **Move down**
+to change playback order; each change is saved to the backend. Use **Preview**
+to view a video or picture in the admin page without opening the display.
 
 ## Display details
 

@@ -496,6 +496,18 @@ textarea {
   border: 1px solid rgba(255, 255, 255, 0.08);
 }
 
+.slide-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-content: center;
+  justify-content: flex-end;
+}
+
+.slide-actions .button {
+  padding: 0.55rem 0.75rem;
+}
+
 .slide-card strong {
   display: block;
   font-size: 1rem;
@@ -506,6 +518,49 @@ textarea {
   display: block;
   font-size: 0.9rem;
   color: var(--muted);
+}
+
+.media-preview {
+  display: grid;
+  gap: 0.75rem;
+  margin-top: 1rem;
+  padding: 1rem;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 0.75rem;
+  background: rgba(0, 0, 0, 0.2);
+}
+
+.media-preview[hidden] {
+  display: none;
+}
+
+.media-preview-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.media-preview-stage {
+  display: grid;
+  place-items: center;
+  min-height: 180px;
+  max-height: 60vh;
+  overflow: hidden;
+  border-radius: 0.5rem;
+  background: #020814;
+}
+
+.media-preview-stage video,
+.media-preview-stage img,
+.media-preview-stage iframe {
+  display: block;
+  width: 100%;
+  max-height: 60vh;
+  aspect-ratio: 16 / 9;
+  border: 0;
+  object-fit: contain;
 }
 
 .actions {

@@ -8,7 +8,7 @@
     <meta name="keywords" content="MRSM, InfoSiteMRSM, Information Display, MRSM Information Centre, MozzaBot" />
     <meta name="author" content="MozzaBot" />
     <meta name="robots" content="noindex, nofollow" />
-    <title>InfoSiteMRSM | Sir Iqmal</title>
+    <title>InfoSiteMRSM | MozzaBot | Sir Iqmal</title>
     <link rel="stylesheet" href="style.css" />
     <link rel="icon" href="favico.ico" />
     <meta http-equiv="refresh" content="3000" />
@@ -17,7 +17,7 @@
     <main class="display-screen" aria-label="MRSM information display">
       <div class="dashboard-shell">
         <header class="school-heading">
-          <h1 data-school-name>MRSM LANGKAWI <span style="font-style: italic; font-size: x-small;">Sir Iqmal</span></h1>
+          <h1 data-school-name>MRSM LANGKAWI | MozzaBot |Sir Iqmal</span></h1>
         </header>
         <div class="display-grid">
           <aside class="calendar-rail" aria-label="Calendar and countdown">
@@ -84,7 +84,6 @@
             <time id="display-clock" aria-label="Current time">--:--</time>
             <time id="gregorian-date">Loading date…</time>
             <p id="hijri-date" lang="ms">Hijri date loading…</p>
-            <a class="solat-link" href="misc/solat.html">Jom Solat</a>
           </section>
 
           <section class="utility-card prayer-panel" aria-label="Langkawi prayer times">
@@ -99,7 +98,8 @@
             </div>
             <p id="prayer-status" class="prayer-status" role="status">Prayer times loading…</p>
           </section>
-
+          
+          // Hidden timetable section for future use
           <section class="utility-card timetable-card">
             <h2 class="panel-heading">Timetable Embed</h2>
             <div id="timetable-container" class="timetable-container">
@@ -185,9 +185,9 @@
     <script src="script.js"></script>
 
     <!-- bulletproof vest-->
-     <script>
+    <script>
   (function () {
-    var CHECK_INTERVAL_MS = 60000;          // Check for new commits every 60 seconds
+    var CHECK_INTERVAL_MS = 24 * 60 * 60 *1000;          // Check for new commits every day
     var REQUEST_TIMEOUT_MS = 10000;         // Abort hanging requests after 10 seconds
     var DAILY_REBOOT_MS = 24 * 60 * 60 * 1000; // Hard refresh once every 24 hours to clear TV RAM
 
@@ -205,7 +205,7 @@
       isChecking = true;
 
       var xhr = new XMLHttpRequest();
-      xhr.open('GET', '/api/version?t=' + new Date().getTime(), true);
+      xhr.open('GET', 'gapim.onrender.com/api/version?t=' + new Date().getTime(), true);
       xhr.timeout = REQUEST_TIMEOUT_MS;
 
       xhr.onreadystatechange = function () {
@@ -254,6 +254,5 @@
     setTimeout(hardReload, DAILY_REBOOT_MS);
   })();
 </script>
-
   </body>
 </html>

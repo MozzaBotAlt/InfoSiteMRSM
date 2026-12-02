@@ -18,6 +18,7 @@ const DISPLAY_NAME = String(APP_CONFIG.collegeName || 'Your College');
 const DISPLAY_TIME_ZONE = String(APP_CONFIG.timeZone || 'UTC');
 const DISPLAY_LOCALE = String(APP_CONFIG.locale || 'en');
 const PRAYER_TIMES_ENDPOINT = String(APP_CONFIG.prayerTimesEndpoint || '').trim();
+const VIDEO_STALL_TIMEOUT_MS = 15000;
 
 function renderTickerAnnouncements(container, text) {
   const announcements = String(text || '').split('|').map((item) => item.trim()).filter(Boolean);
@@ -393,11 +394,26 @@ async function initFeedDisplayPage() {
   let currentIndex = 0;
   let playbackId = 0;
   let timerId = null;
+  let videoStallTimerId = null;
   let youtubePlayer = null;
   let youtubeAudioEnabled = true;
   let alertAudioContext = null;
   let alertSoundEnabled = false;
   let lastEventBeep = '';
+
+  function watchVideoProgress(video, playback) {
+    if (playback !== playbackId || stage.querySelector('video') !== video) {
+      return;
+    }
+    window.clearTimeout(videoStallTimerId);
+    videoStallTimerId = window.setTimeout(() => {
+      if (playback !== playbackId || stage.querySelector('video') !== video) {
+        return;
+      }
+      console.warn('Video playback stalled; skipping to the next slide.');
+      advance(playback);
+    }, VIDEO_STALL_TIMEOUT_MS);
+  }
 
   function enableCurrentVideoAudio() {
     if (youtubePlayer) {
@@ -606,6 +622,8 @@ async function initFeedDisplayPage() {
     if (playback !== playbackId || !slides.length) {
       return;
     }
+    window.clearTimeout(videoStallTimerId);
+    videoStallTimerId = null;
     window.clearTimeout(timerId);
     if (youtubePlayer) {
       youtubePlayer.destroy();
@@ -618,6 +636,8 @@ async function initFeedDisplayPage() {
   function showCurrent() {
     applyDashboardData();
     const playback = ++playbackId;
+    window.clearTimeout(videoStallTimerId);
+    videoStallTimerId = null;
     videoAudioToggle.hidden = true;
     window.clearTimeout(timerId);
     if (youtubePlayer) {
@@ -643,6 +663,12 @@ async function initFeedDisplayPage() {
       const youtubeOrigin = /^https?:$/.test(window.location.protocol)
         ? window.location.origin
         : '';
+      timerId = window.setTimeout(() => {
+        if (playback === playbackId) {
+          console.warn('YouTube player did not start; skipping to the next slide.');
+          advance(playback);
+        }
+      }, VIDEO_STALL_TIMEOUT_MS);
       loadYouTubeApi().then((youtube) => {
         if (playback !== playbackId) {
           return;
@@ -665,21 +691,44 @@ async function initFeedDisplayPage() {
             },
             onStateChange: (event) => {
               if (event.data === youtube.PlayerState.PLAYING) {
+                window.clearTimeout(timerId);
+                timerId = null;
                 videoAudioToggle.hidden = youtubeAudioEnabled;
+              } else if (event.data === youtube.PlayerState.BUFFERING) {
+                window.clearTimeout(timerId);
+                timerId = window.setTimeout(() => {
+                  if (playback === playbackId) {
+                    console.warn('YouTube playback stalled; skipping to the next slide.');
+                    advance(playback);
+                  }
+                }, VIDEO_STALL_TIMEOUT_MS);
               } else if (event.data === youtube.PlayerState.ENDED) {
                 advance(playback);
               }
             },
             onAutoplayBlocked: () => {
+              window.clearTimeout(timerId);
+              timerId = window.setTimeout(() => {
+                if (playback === playbackId) {
+                  console.warn('YouTube playback did not resume after autoplay was blocked.');
+                  advance(playback);
+                }
+              }, VIDEO_STALL_TIMEOUT_MS);
               youtubeAudioEnabled = false;
               youtubePlayer?.mute();
               youtubePlayer?.playVideo();
               videoAudioToggle.hidden = false;
             },
-            onError: (event) => console.warn('YouTube playback failed.', event.data)
+            onError: (event) => {
+              console.warn('YouTube playback failed; skipping to the next slide.', event.data);
+              advance(playback);
+            }
           }
         });
-      }).catch((error) => console.warn('Unable to load YouTube playback.', error));
+      }).catch((error) => {
+        console.warn('Unable to load YouTube playback; skipping to the next slide.', error);
+        advance(playback);
+      });
       return;
     }
 
@@ -692,7 +741,18 @@ async function initFeedDisplayPage() {
         video.muted = false;
         video.playsInline = true;
         video.addEventListener('ended', () => advance(playback), { once: true });
+        video.addEventListener('playing', () => watchVideoProgress(video, playback));
+        video.addEventListener('timeupdate', () => watchVideoProgress(video, playback));
+        video.addEventListener('waiting', () => watchVideoProgress(video, playback));
+        video.addEventListener('stalled', () => watchVideoProgress(video, playback));
+        video.addEventListener('error', () => {
+          if (playback === playbackId) {
+            console.warn('Video playback failed; skipping to the next slide.', video.error);
+            advance(playback);
+          }
+        }, { once: true });
         stage.replaceChildren(video);
+        watchVideoProgress(video, playback);
         void video.play().then(() => {
           videoAudioToggle.hidden = true;
         }).catch((error) => {
@@ -701,10 +761,12 @@ async function initFeedDisplayPage() {
             video.muted = true;
             void video.play().catch((fallbackError) => {
               console.warn('Muted video autoplay was blocked.', fallbackError);
+              advance(playback);
             });
             return;
           }
           console.warn('Video autoplay failed.', error);
+          advance(playback);
         });
       } else {
         stage.replaceChildren(emptyState);
