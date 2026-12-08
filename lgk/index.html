@@ -18,6 +18,12 @@
       }
     </script>
   </head>
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-P6D725D9"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+</script>
   <body class="display-page">
     <main class="display-screen" aria-label="MRSM information display">
       <div class="dashboard-shell">
@@ -258,13 +264,6 @@
     // 2. Schedule a 24-hour maintenance reload to prevent LG webOS memory leaks
     setTimeout(hardReload, DAILY_REBOOT_MS);
   })();
-</script>
-
-  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-P6D725D9"></script>
-<script>
-  window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
-  gtag('js', new Date());
 </script>
   </body>
 </html>
