@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#080f1d" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="robots" content="noindex, nofollow" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="icon" href="/icons/signage.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/gateway.css" />
+    <title>Offline | Digital Signage</title>
+  </head>
+  <body>
+    <main class="gateway">
+      <section class="launcher">
+        <div class="brand" aria-label="MozzaBot">
+          <span class="brand-mark" aria-hidden="true">M</span>
+          <span class="brand-name">MozzaBot<span>.</span></span>
+        </div>
+        <p class="eyebrow"><span class="status-dot" aria-hidden="true"></span> DIGITAL SIGNAGE</p>
+        <h1>You’re offline</h1>
+        <p class="intro">A network connection is needed to validate this display and load the latest signage content.</p>
+        <button type="button" onclick="window.location.replace('/')">Try again</button>
+      </section>
+    </main>
+  </body>
+</html>

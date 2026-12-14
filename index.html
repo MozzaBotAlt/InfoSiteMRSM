@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#080f1d" />
+    <meta name="description" content="Sign in to your digital signage display." />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="MozzaBot Signage" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="icon" href="/icons/signage.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/gateway.css" />
+    <title>Digital Signage</title>
+    <script src="/api-config.js"></script>
+    <script src="/gateway.js" defer></script>
+  </head>
+  <body>
+    <main class="gateway">
+      <section class="launcher" aria-labelledby="gateway-title">
+        <div class="brand" aria-label="MozzaBot">
+          <span class="brand-mark" aria-hidden="true">M</span>
+          <span class="brand-name">MozzaBot<span>.</span></span>
+        </div>
+        <p class="eyebrow"><span class="status-dot" aria-hidden="true"></span> DIGITAL SIGNAGE</p>
+        <h1 id="gateway-title">Connect your display</h1>
+        <p class="intro">Enter the access code provided by your administrator.</p>
+        <form id="access-form">
+          <label for="access-code">Access code</label>
+          <input
+            id="access-code"
+            name="code"
+            type="text"
+            autocomplete="one-time-code"
+            autocapitalize="off"
+            spellcheck="false"
+            maxlength="128"
+            required
+            autofocus
+          />
+          <button id="connect-button" type="submit">Connect display</button>
+        </form>
+        <p id="gateway-status" class="status" role="status" aria-live="polite"></p>
+        <p class="gateway-help">This display will reconnect automatically after a restart.</p>
+      </section>
+    </main>
+  </body>
+</html>

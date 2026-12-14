@@ -1045,10 +1045,18 @@ async function initFeedDisplayPage() {
   window.setInterval(() => void refreshDisplayFeed(), 10000);
 }
 
-const BACKEND_API_BASE = String(APP_CONFIG.backendApiBase || 'https://gapim.onrender.com');
-const BACKEND_DATA_ENDPOINT = String(APP_CONFIG.backendDataPath || '/infositemrsm/lgk');
+const BACKEND_API_BASE = String(APP_CONFIG.backendApiBase || window.location.origin);
+const BACKEND_DATA_ENDPOINT = String(APP_CONFIG.backendDataPath || '/api/data');
 const BACKEND_SAVE_ENDPOINT = String(APP_CONFIG.backendSavePath || BACKEND_DATA_ENDPOINT);
 let lastBackendError = null;
+
+function backendHeaders(headers = {}) {
+  const token = window.localStorage.getItem('signage_token');
+  return {
+    ...headers,
+    ...(token ? { Authorization: `Bearer ${token}` } : {})
+  };
+}
 
 function normalizeSlide(slide = {}) {
   return {
@@ -1114,7 +1122,7 @@ async function fetchBackendData() {
   try {
     const response = await fetchWithTimeout(new URL(BACKEND_DATA_ENDPOINT, BACKEND_API_BASE), {
       cache: 'no-store',
-      headers: { Accept: 'application/json' }
+      headers: backendHeaders({ Accept: 'application/json' })
     });
 
     if (!response.ok) {
@@ -1236,7 +1244,7 @@ async function persistSlidesToBackend(slides, settings = {}, events = []) {
       const response = await fetchWithTimeout(new URL(BACKEND_SAVE_ENDPOINT, BACKEND_API_BASE), {
         method,
         cache: 'no-store',
-        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        headers: backendHeaders({ 'Content-Type': 'application/json', Accept: 'application/json' }),
         body: JSON.stringify(payload)
       });
 

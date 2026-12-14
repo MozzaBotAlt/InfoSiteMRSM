@@ -1,0 +1,19 @@
+{
+  "id": "/",
+  "name": "MozzaBot | InfoSiteMRSM Digital Signage",
+  "short_name": "InfoSiteMRSM",
+  "description": "Access and manage your digital signage display.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#080f1d",
+  "theme_color": "#080f1d",
+  "icons": [
+    {
+      "src": "/icons/signage.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

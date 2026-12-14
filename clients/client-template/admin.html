@@ -1,17 +1,18 @@
 <!doctype html>
 <html lang="en">
   <head>
+    <script src="/api-config.js"></script>
+    <script src="/client-guard.js" data-client-key="client-template"></script>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>InfoSIteMRSM Admin Panel</title>
+    <title>College Display Admin</title>
     <link rel="stylesheet" href="style.css" />
-    <link rel="icon" href="favico.ico" />
   </head>
   <body class="admin-page">
     <main class="admin-shell">
       <header class="admin-header">
         <div>
-          <p class="eyebrow">InfoSiteMRSM</p>
+          <p class="eyebrow"><span data-college-name>Your College</span> DISPLAY</p>
           <h1>Display control</h1>
           <p class="lead">
             Manage the playlist, picture announcements, moving text, and timetable
@@ -65,12 +66,12 @@
         </div>
         <div class="admin-card">
           <p class="eyebrow">PICTURE ANNOUNCEMENTS</p>
-          <h2>Add BWP or Maktab</h2>
+          <h2>Add an announcement</h2>
           <form id="announcement-form">
             <label
               >Section<select id="announcement-section">
-                <option value="bwp">BWP</option>
-                <option value="maktab">Maktab</option>
+                <option value="primary">Primary</option>
+                <option value="secondary">Secondary</option>
               </select></label
             ><label
               >Title<input
@@ -97,10 +98,6 @@
                 min="4"
                 value="4"
             /></label>
-            <label class="checkbox-label">
-              <input id="announcement-add-to-carousel" type="checkbox" />
-              Keep previous pictures and add this as a carousel slide
-            </label>
             <div class="button-row">
               <button class="button button-primary" type="submit">
                 Save announcement</button
@@ -191,35 +188,29 @@
             </div>
             <div id="media-preview-stage" class="media-preview-stage"></div>
           </div>
+          <div class="list-footer">
+            <button
+              class="button button-secondary"
+              type="button"
+              id="export-btn"
+            >
+              Export JSON</button
+            ><button
+              class="button button-secondary"
+              type="button"
+              id="import-btn"
+            >
+              Import JSON
+            </button>
+          </div>
         </div>
       </section>
     </main>
     <script src="config.js"></script>
     <script src="script.js"></script>
-
-    <!--Start of Tawk.to Script-->
-    <!--<script type="text/javascript">
-      var Tawk_API=Tawk_API||{}, Tawk_LoadStart=new Date();
-      (function(){
-      var s1=document.createElement("script"),s0=document.getElementsByTagName("script")[0];
-      s1.async=true;
-      s1.src='https://embed.tawk.to/6b02f2a4acadd53cda606aa5/1k81o7l1v';
-      s1.charset='UTF-8';
-      s1.setAttribute('crossorigin','*');
-      s0.parentNode.insertBefore(s1,s0);
-      })();
-    </script>
-    End of Tawk.to Script-->
-
-    <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-P6D725D9"></script>
-<script>
-  window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
-  gtag('js', new Date());
-</script>
-
+    <script src="/client-controls.js" defer></script>
     <footer class="brand-footer">
-          <span>&copy; 2026 MozzaBot &middot; InfoSiteMRSM</span>
+      <span data-college-footer>&copy; Your College</span>
     </footer>
   </body>
 </html>
