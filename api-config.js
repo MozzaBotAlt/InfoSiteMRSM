@@ -1,1 +1,1 @@
-window.SIGNAGE_API_BASE = '';
+window.SIGNAGE_API_BASE = 'https://gapim.onrender.com/';
