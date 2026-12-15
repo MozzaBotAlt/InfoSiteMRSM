@@ -5,7 +5,9 @@ const codeInput = document.getElementById('access-code');
 const connectButton = document.getElementById('connect-button');
 const status = document.getElementById('gateway-status');
 const apiBase = window.SIGNAGE_API_BASE || window.location.origin;
-const apiUrl = (path) => new URL(path, apiBase);
+const apiUrl = (path) => new URL(
+  `${apiBase.replace(/\/+$/, '')}/${path.replace(/^\/+/, '')}`
+);
 
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch((error) => {

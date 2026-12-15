@@ -4,9 +4,9 @@ This folder contains the existing InfoSiteMRSM Langkawi frontend. The display
 layout, styles, TV playback recovery, prayer widgets, event countdowns, and
 admin editor are retained.
 
-The frontend reads and saves its existing JSON feed through the separately
-deployed backend at `/api/data`. Set that backend origin in the repository-root
-`api-config.js`; do not put credentials in the client config.
+The frontend reads and saves its existing JSON feed through the GAPIM Render
+backend at `/infositemrsm/api/data`. Set the public backend base in the
+repository-root `api-config.js`; do not put credentials in the client config.
 
 Before switching from the legacy API, export its current feed and import it for
 the `mrsm` tenant in the new backend. See [`backend-template/README.md`](../../backend-template/README.md)

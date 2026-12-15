@@ -1,15 +1,16 @@
 # InfoSiteMRSM
 
 Static, multi-client digital-signage frontend. The frontend is deployed from the
-repository root; the runnable Neon/Vercel API starter is isolated in
-[`backend-template/`](backend-template/README.md) and is deployed separately.
+repository root. Its tenant API is served by the existing GAPIM backend on
+Render; [`backend-template/`](backend-template/README.md) contains its tenant
+schema, handlers, and client-provisioning script.
 
 ## Frontend structure
 
 - `index.html` — access-code gateway and PWA entry point.
 - `offline.html`, `sw.js`, `manifest.webmanifest` — cached offline fallback and
   installable gateway shell. Tenant feeds and client pages are never cached.
-- `clients/mrsm/` — existing MRSM Langkawi display, admin, prayer, and media
+- `clients/lgk/` — existing MRSM Langkawi display, admin, prayer, and media
   pages. Its existing CSS/layout and widgets are retained.
 - `clients/client-template/` — generic client starter.
 - `client-guard.js` — browser session/client-key check used by client pages.
@@ -18,15 +19,23 @@ repository root; the runnable Neon/Vercel API starter is isolated in
 
 ## Point the frontend at the backend
 
-Set `window.SIGNAGE_API_BASE` in `api-config.js` to the deployed backend origin,
-for example `https://signage-api.example.com`. Leave it empty only when a
+`api-config.js` points to the deployed GAPIM backend and its InfoSiteMRSM path
+prefix:
+
+```js
+window.SIGNAGE_API_BASE = 'https://gapim.onrender.com/infositemrsm/';
+```
+
+The gateway and client pages use this base for `/api/auth-code`,
+`/api/session`, and `/api/data`, producing requests under
+`https://gapim.onrender.com/infositemrsm/api/`. Leave the base empty only when a
 same-origin reverse proxy is configured. This value is public and must never
 contain a database URL, JWT secret, or other credential.
 
-The MRSM LGK client uses `/api/data` for the existing JSON feed contract. A new
-backend database starts with an empty feed; export the current feed from the
-legacy service and import it into the `mrsm` tenant after provisioning rather
-than expecting an automatic database transfer.
+The MRSM LGK client uses `/infositemrsm/api/data` for the existing JSON feed
+contract. A new backend database starts with an empty feed. Export the current
+feed from the legacy service and import it into the `mrsm` tenant after
+provisioning; a database change does not transfer the feed automatically.
 
 ## Local frontend testing
 
@@ -43,10 +52,14 @@ local database or API implementation.
 
 ## Deployment and security notes
 
-Deploy this repository root as the static Vercel frontend. Deploy
-`backend-template/` as a separate Vercel project and follow its README for
-`DATABASE_URL`, `JWT_SECRET`, `FRONTEND_ORIGINS`, and database migration setup.
-Do not add backend secrets to frontend environment variables or browser files.
+Deploy this repository root as the static Vercel frontend. The tenant API runs
+in the existing GAPIM Render service at
+`https://gapim.onrender.com/infositemrsm/api/`; do not deploy the template as a
+second API service. On Render, configure `DATABASE_URL`, `JWT_SECRET` (at least
+32 characters), and `FRONTEND_ORIGINS` with the exact frontend origin
+`https://infositemrsm.vercel.app` (plus any local development origin). The
+server initializes the tenant schema on startup. Do not add backend secrets to
+frontend environment variables or browser files.
 
 The backend verifies signed bearer tokens and derives `client_key` from the
 verified token for every data query. Browser guards are not a security boundary:

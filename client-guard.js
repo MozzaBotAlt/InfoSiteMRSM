@@ -5,7 +5,9 @@
   const clientKey = script?.dataset.clientKey;
   const expectedFolder = `/clients/${clientKey}/`;
   const apiBase = window.SIGNAGE_API_BASE || window.location.origin;
-  const apiUrl = (path) => new URL(path, apiBase);
+  const apiUrl = (path) => new URL(
+    `${apiBase.replace(/\/+$/, '')}/${path.replace(/^\/+/, '')}`
+  );
   document.documentElement.style.visibility = 'hidden';
 
   function returnToGateway(clearSession) {
