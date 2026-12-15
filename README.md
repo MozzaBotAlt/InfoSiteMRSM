@@ -23,7 +23,7 @@ for example `https://signage-api.example.com`. Leave it empty only when a
 same-origin reverse proxy is configured. This value is public and must never
 contain a database URL, JWT secret, or other credential.
 
-The MRSM client uses `/api/data` for the existing JSON feed contract. A new
+The MRSM LGK client uses `/api/data` for the existing JSON feed contract. A new
 backend database starts with an empty feed; export the current feed from the
 legacy service and import it into the `mrsm` tenant after provisioning rather
 than expecting an automatic database transfer.
