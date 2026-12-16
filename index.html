@@ -4,15 +4,46 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#080f1d" />
-    <meta name="description" content="Sign in to your digital signage display." />
-    <meta name="robots" content="noindex, nofollow" />
+    <meta name="description" content="InfoSiteMRSM digital signage for MRSM Langkawi, provided by MozzaBot." />
+    <meta name="robots" content="index, follow" />
+    <link rel="canonical" href="https://infositemrsm.vercel.app/" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="mobile-web-app-title" content="MozzaBot Signage" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="MozzaBot" />
+    <meta property="og:title" content="InfoSiteMRSM by MozzaBot" />
+    <meta property="og:description" content="Digital signage for MRSM, provided by MozzaBot." />
+    <meta property="og:url" content="https://infositemrsm.vercel.app/" />
+    <meta property="og:image" content="https://infositemrsm.vercel.app/icons/icon-512.png" />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="InfoSiteMRSM by MozzaBot" />
+    <meta name="twitter:description" content="Digital signage for MRSM Langkawi, provided by MozzaBot." />
     <link rel="manifest" href="/manifest.webmanifest" />
-    <link rel="icon" href="/icons/favico.png" type="image/svg+xml" />
+    <link rel="icon" href="/icons/favico.png" type="image/png" />
     <link rel="stylesheet" href="/gateway.css" />
-    <title>Digital Signage</title>
+    <title>InfoSiteMRSM by MozzaBot for MRSM Institutions</title>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "InfoSiteMRSM",
+        "url": "https://infositemrsm.vercel.app/",
+        "description": "Digital signage for MRSM Langkawi, provided by MozzaBot.",
+        "applicationCategory": "BusinessApplication",
+        "operatingSystem": "Web",
+        "creator": {
+          "@type": "Organization",
+          "name": "MozzaBot",
+          "url": "https://mozzabot.vercel.app/"
+        }
+      }
+    </script>
+    <script>
+      if (new URLSearchParams(window.location.search).get('intro') !== 'complete') {
+        window.location.replace('/intro.html');
+      }
+    </script>
     <script src="/api-config.js"></script>
     <script src="/gateway.js" defer></script>
   </head>
@@ -25,7 +56,7 @@
         </div>
         <p class="eyebrow"><span class="status-dot" aria-hidden="true"></span> DIGITAL SIGNAGE</p>
         <h1 id="gateway-title">Connect your display</h1>
-        <p class="intro">Enter the access code provided by your administrator.</p>
+        <p class="intro">Enter the access code provided by MozzaBot.</p>
         <form id="access-form">
           <label for="access-code">Access code</label>
           <input
@@ -40,9 +71,11 @@
             autofocus
           />
           <button id="connect-button" type="submit">Connect display</button>
+          <a class="support-link" href="https://contact-mozzabot.vercel.app/" target="_blank" rel="noopener noreferrer">Contact Support</a>
         </form>
         <p id="gateway-status" class="status" role="status" aria-live="polite"></p>
         <p class="gateway-help">This display will reconnect automatically after a restart.</p>
+        <p class="gateway-help">A digital product by <a href="https://mozzabot.vercel.app/">MozzaBot</a>.</p>
       </section>
     </main>
   </body>

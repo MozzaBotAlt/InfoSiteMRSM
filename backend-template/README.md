@@ -23,7 +23,7 @@ window.SIGNAGE_API_BASE = 'https://gapim.onrender.com/infositemrsm/';
 ```
 
 To provision a client, run
-`node scripts/provision-client.mjs mrsm /clients/mrsm/` from this folder. Run
+`node scripts/provision-client.mjs lgk /clients/lgk/` from this folder. Run
 the printed `INSERT` statement against the PostgreSQL database configured in
 Render, then securely share the one-time access code with the display operator.
 The database receives bcrypt hashes; do not put the code or database
@@ -65,7 +65,7 @@ base ending in `/infositemrsm/` (for example,
 
 A new tenant database starts with an empty feed; data is not transferred
 automatically from the legacy service. Export the existing JSON feed, provision
-the `mrsm` client, authenticate through the frontend gateway, then submit the
+the `lgk` client, authenticate through the frontend gateway, then submit the
 feed to `PUT /infositemrsm/api/data` with the returned bearer token. This
 preserves the existing slides, events, and settings shape.
 

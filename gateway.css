@@ -26,6 +26,31 @@ input {
   font: inherit;
 }
 
+.support-link {
+  display: grid;
+  min-height: 3.4rem;
+  margin-top: 0.35rem;
+  place-items: center;
+  border-radius: 2px;
+  color: #091326;
+  background: linear-gradient(135deg, #a9c7ff, #78a5fb);
+  font-size: 0.9rem;
+  font-weight: 650;
+  text-decoration: none;
+  transition: background 180ms ease, box-shadow 180ms ease, transform 180ms ease;
+}
+
+.support-link:hover {
+  transform: translateY(-1px);
+  background: linear-gradient(135deg, #c0d5ff, #8cb4ff);
+  box-shadow: 0 0.6rem 2rem rgba(85, 137, 232, 0.24);
+}
+
+.support-link:focus-visible {
+  outline: 2px solid #8db4ff;
+  outline-offset: 4px;
+}
+
 .gateway {
   min-height: 100vh;
   display: grid;

@@ -7,7 +7,10 @@ schema, handlers, and client-provisioning script.
 
 ## Frontend structure
 
-- `index.html` — access-code gateway and PWA entry point.
+- `index.html` — intro-first access-code gateway and PWA entry point, with
+  MozzaBot-linked SEO metadata.
+- `robots.txt`, `sitemap.xml` — expose only the public gateway to search
+  engines; client display paths are excluded.
 - `offline.html`, `sw.js`, `manifest.webmanifest` — cached offline fallback and
   installable gateway shell. Tenant feeds and client pages are never cached.
 - `clients/lgk/` — existing MRSM Langkawi display, admin, prayer, and media
@@ -34,7 +37,7 @@ contain a database URL, JWT secret, or other credential.
 
 The MRSM LGK client uses `/infositemrsm/api/data` for the existing JSON feed
 contract. A new backend database starts with an empty feed. Export the current
-feed from the legacy service and import it into the `mrsm` tenant after
+feed from the legacy service and import it into the `lgk` tenant after
 provisioning; a database change does not transfer the feed automatically.
 
 ## Local frontend testing

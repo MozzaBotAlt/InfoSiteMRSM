@@ -3,7 +3,7 @@ window.APP_CONFIG = {
   timeZone: 'Asia/Kuala_Lumpur',
   locale: 'en-MY',
   dateLocale: 'ms-MY',
-  clientKey: 'mrsm',
+  clientKey: 'lgk',
   backendApiBase: window.SIGNAGE_API_BASE || window.location.origin,
   backendDataPath: 'api/data',
   backendSavePath: 'api/data',
