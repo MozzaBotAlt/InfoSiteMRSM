@@ -6,7 +6,7 @@ const APP_SHELL = [
   '/gateway.js',
   '/api-config.js',
   '/manifest.webmanifest',
-  '/icons/signage.svg'
+  '/icons/favico.svg'
 ];
 
 self.addEventListener('install', (event) => {
