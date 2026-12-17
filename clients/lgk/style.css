@@ -2353,6 +2353,20 @@ body.display-page .ticker-footer .ticker-announcement {
   min-height: 5rem;
 }
 
+.manager-login {
+  max-width: 44rem;
+  padding-top: clamp(3rem, 12vh, 8rem);
+}
+
+.manager-login-card {
+  display: grid;
+  gap: 1rem;
+}
+
+.manager-login-card .admin-status {
+  margin: 0;
+}
+
 .admin-wide {
   grid-column: 1 / -1;
 }

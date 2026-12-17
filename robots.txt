@@ -2,5 +2,6 @@ User-agent: *
 Allow: /
 Disallow: /clients/
 Disallow: /intro.html
+Disallow: /control/
 
 Sitemap: https://infositemrsm.vercel.app/sitemap.xml

@@ -2,15 +2,30 @@
 <html lang="en">
   <head>
     <script src="/api-config.js"></script>
-    <script src="/client-guard.js" data-client-key="lgk"></script>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex, nofollow" />
     <title>InfoSIteMRSM Admin Panel</title>
     <link rel="stylesheet" href="style.css" />
     <link rel="icon" href="favico.ico" />
   </head>
-  <body class="admin-page">
-    <main class="admin-shell">
+  <body class="admin-page" data-client-key="lgk">
+    <main id="manager-login" class="admin-shell manager-login">
+      <header class="admin-header">
+        <div>
+          <p class="eyebrow">InfoSiteMRSM</p>
+          <h1>Client manager sign-in</h1>
+          <p class="lead">Use the access code for this display to manage its content.</p>
+        </div>
+      </header>
+      <form id="manager-login-form" class="admin-card manager-login-card">
+        <label for="manager-code">Client access code</label>
+        <input id="manager-code" name="code" type="password" autocomplete="current-password" required maxlength="128" />
+        <button class="button button-primary" type="submit">Sign in</button>
+        <p id="manager-login-status" class="admin-status" role="status" aria-live="polite"></p>
+      </form>
+    </main>
+    <main id="admin-shell" class="admin-shell" hidden>
       <header class="admin-header">
         <div>
           <p class="eyebrow">InfoSiteMRSM</p>
@@ -20,7 +35,10 @@
             embed.
           </p>
         </div>
-        <a class="button button-secondary" href="intro.html">Open display</a>
+        <div class="button-row">
+          <a class="button button-secondary" href="intro.html">Open display</a>
+          <button class="button button-secondary" type="button" data-manager-signout>Sign out</button>
+        </div>
       </header>
       <p id="admin-status" class="admin-status" role="status" aria-live="polite"></p>
       <section class="admin-grid">
@@ -197,7 +215,8 @@
       </section>
     </main>
     <script src="config.js"></script>
-    <script src="script.js"></script>
+    <script src="/client-admin-auth.js" defer></script>
+    <script src="script.js" defer></script>
     <script src="/client-controls.js" defer></script>
 
     <!--Start of Tawk.to Script-->

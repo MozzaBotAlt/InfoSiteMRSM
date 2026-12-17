@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>InfoSiteMRSM Owner Console</title>
+    <script src="/api-config.js"></script>
+    <link rel="stylesheet" href="control.css" />
+    <script src="control.js" defer></script>
+  </head>
+  <body>
+    <main class="page-shell">
+      <section id="owner-login" class="auth-layout">
+        <div class="auth-intro">
+          <div class="brand-lockup">
+            <span class="brand-mark" aria-hidden="true">M</span>
+            <span class="brand-name">MOZZABOT <small>INFOSITEMRSM</small></span>
+          </div>
+          <p class="eyebrow">SECURE CONTROL PLANE</p>
+          <h1>One place to<br />run every client.</h1>
+          <p class="auth-lead">
+            Keep access, device activity, and client operations in clear view.
+          </p>
+          <ul class="feature-list">
+            <li><span>01</span><div><strong>Control access</strong><small>Rotate codes or restore service in seconds.</small></div></li>
+            <li><span>02</span><div><strong>Know what is live</strong><small>See active clients and recent device counts.</small></div></li>
+            <li><span>03</span><div><strong>Keep a clear record</strong><small>Review the append-only management history.</small></div></li>
+          </ul>
+          <p class="auth-note"><span class="status-dot"></span> Management activity is audited.</p>
+        </div>
+        <section class="panel login-panel" aria-labelledby="owner-login-title">
+          <div class="login-icon" aria-hidden="true">M</div>
+          <p class="eyebrow">OWNER SIGN IN</p>
+          <h2 id="owner-login-title">Welcome back</h2>
+          <p class="muted">Enter the separate owner master code to continue.</p>
+          <form id="owner-login-form" class="stack">
+            <label for="owner-code">Owner master code</label>
+            <input id="owner-code" type="password" autocomplete="current-password" maxlength="128" required />
+            <button class="primary login-submit" type="submit">Continue to console <span class="button-arrow" aria-hidden="true"></span></button>
+          </form>
+          <p id="owner-login-status" class="status" role="status" aria-live="polite"></p>
+          <p class="login-foot">Your code is never saved in this browser.</p>
+        </section>
+      </section>
+
+      <section id="owner-console" hidden>
+        <header class="console-header">
+          <div>
+            <p class="eyebrow">MOZZABOT / INFOSITEMRSM</p>
+            <h1>Owner console</h1>
+            <p class="muted">Manage client access, service status, and audit history.</p>
+          </div>
+          <div class="console-tools">
+            <span class="secure-badge"><span class="status-dot"></span> OWNER WORKSPACE</span>
+            <button id="owner-signout" class="secondary" type="button">Sign out</button>
+          </div>
+        </header>
+
+        <p id="console-status" class="status" role="status" aria-live="polite"></p>
+
+        <section class="metric-grid" aria-label="Client overview">
+          <article class="metric-card"><span>Total clients</span><strong id="metric-total">0</strong><small>Registered tenants</small></article>
+          <article class="metric-card"><span>Active</span><strong id="metric-active">0</strong><small>Available for sign-in</small></article>
+          <article class="metric-card"><span>Live devices</span><strong id="metric-devices">0</strong><small>Seen in the last five minutes</small></article>
+          <article class="metric-card"><span>Needs attention</span><strong id="metric-attention">0</strong><small>Suspended or terminated</small></article>
+        </section>
+
+        <section class="panel">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">CLIENT REGISTRY</p>
+              <h2>Register a client</h2>
+              <p class="muted small">New clients receive a one-time access code.</p>
+            </div>
+          </div>
+          <form id="client-register-form" class="register-form">
+            <label for="client-key">Client key</label>
+            <input id="client-key" name="clientKey" pattern="[a-z0-9][a-z0-9-]{0,62}" maxlength="63" placeholder="e.g. lgk" required />
+            <button class="primary" type="submit">Register and generate code</button>
+          </form>
+          <p class="muted small">Registration creates the backend tenant; publish matching client pages separately.</p>
+          <div class="registry-tools">
+            <label class="search-field" for="client-search">Find a client
+              <input id="client-search" type="search" placeholder="Search by key, path, or status" autocomplete="off" />
+            </label>
+            <span id="registry-updated" class="muted small">Counts refresh every 30 seconds.</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Client</th><th>Status</th><th>Live devices</th><th>Actions</th></tr>
+              </thead>
+              <tbody id="client-list"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">OWNER SECURITY</p>
+              <h2>Rotate master code</h2>
+            </div>
+            <button id="rotate-master-code" class="secondary" type="button">Generate new master code</button>
+          </div>
+          <p class="muted small">Rotating this code immediately ends all existing owner sessions.</p>
+        </section>
+
+        <section class="panel">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">APPEND-ONLY HISTORY</p>
+              <h2>Recent audit events</h2>
+            </div>
+            <button id="audit-refresh" class="secondary" type="button">Refresh events</button>
+          </div>
+          <ol id="audit-list" class="audit-list"></ol>
+          <button id="audit-load-more" class="secondary" type="button" hidden>Load older events</button>
+        </section>
+      </section>
+    </main>
+
+    <dialog id="one-time-dialog" class="code-dialog">
+      <form method="dialog">
+        <p class="eyebrow">ONE-TIME CREDENTIAL</p>
+        <h2 id="one-time-title">Save this code now</h2>
+        <p id="one-time-description" class="muted">It will not be stored in this browser or shown again.</p>
+        <code id="one-time-code"></code>
+        <div class="button-row">
+          <button id="copy-code" class="secondary" type="button">Copy code</button>
+          <button id="close-code" class="primary" type="submit">I've saved it</button>
+        </div>
+        <p id="copy-status" class="status" role="status" aria-live="polite"></p>
+      </form>
+    </dialog>
+  </body>
+</html>

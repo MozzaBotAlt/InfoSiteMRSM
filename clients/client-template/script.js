@@ -864,12 +864,58 @@ async function initFeedDisplayPage() {
 
   void refreshDisplayFeed();
   window.setInterval(() => void refreshDisplayFeed(), 10000);
+  void sendDeviceHeartbeat();
+  window.setInterval(() => void sendDeviceHeartbeat(), 60000);
 }
 
 const BACKEND_API_BASE = String(APP_CONFIG.backendApiBase || '').trim();
 const BACKEND_DATA_ENDPOINT = String(APP_CONFIG.backendDataPath || '/feed');
 const BACKEND_SAVE_ENDPOINT = String(APP_CONFIG.backendSavePath || BACKEND_DATA_ENDPOINT);
 let lastBackendError = null;
+
+function backendHeaders(headers = {}) {
+  const token = document.body.classList.contains('admin-page')
+    ? window.sessionStorage.getItem('signage_manager_token')
+    : window.localStorage.getItem('signage_token');
+  return {
+    ...headers,
+    ...(token ? { Authorization: `Bearer ${token}` } : {})
+  };
+}
+
+function getAnonymousDeviceId() {
+  const clientKey = String(APP_CONFIG.clientKey || 'unknown');
+  const storageKey = `signage_device_id:${clientKey}`;
+  const existingId = window.localStorage.getItem(storageKey);
+  const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+  if (existingId && uuidPattern.test(existingId)) return existingId;
+  if (!window.crypto?.getRandomValues) {
+    throw new Error('This browser cannot create a secure anonymous device ID.');
+  }
+  const bytes = window.crypto.getRandomValues(new Uint8Array(16));
+  bytes[6] = (bytes[6] & 0x0f) | 0x40;
+  bytes[8] = (bytes[8] & 0x3f) | 0x80;
+  const hex = [...bytes].map((value) => value.toString(16).padStart(2, '0')).join('');
+  const deviceId = `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
+  window.localStorage.setItem(storageKey, deviceId);
+  return deviceId;
+}
+
+async function sendDeviceHeartbeat() {
+  const token = window.localStorage.getItem('signage_token');
+  if (!token || !BACKEND_API_BASE.trim()) return;
+  try {
+    const response = await fetchWithTimeout(new URL('api/heartbeat', BACKEND_API_BASE), {
+      method: 'POST',
+      cache: 'no-store',
+      headers: backendHeaders({ 'Content-Type': 'application/json' }),
+      body: JSON.stringify({ deviceId: getAnonymousDeviceId() })
+    });
+    if (!response.ok) throw new Error(`Heartbeat failed with status ${response.status}`);
+  } catch (error) {
+    console.warn('Device heartbeat could not be recorded.', error);
+  }
+}
 
 function normalizeSlide(slide = {}) {
   return {
@@ -935,7 +981,7 @@ async function fetchBackendData() {
   try {
     const response = await fetchWithTimeout(new URL(BACKEND_DATA_ENDPOINT, BACKEND_API_BASE), {
       cache: 'no-store',
-      headers: { Accept: 'application/json' }
+      headers: backendHeaders({ Accept: 'application/json' })
     });
 
     if (!response.ok) {
@@ -1057,7 +1103,7 @@ async function persistSlidesToBackend(slides, settings = {}, events = []) {
       const response = await fetchWithTimeout(new URL(BACKEND_SAVE_ENDPOINT, BACKEND_API_BASE), {
         method,
         cache: 'no-store',
-        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        headers: backendHeaders({ 'Content-Type': 'application/json', Accept: 'application/json' }),
         body: JSON.stringify(payload)
       });
 
@@ -1674,6 +1720,13 @@ window.addEventListener('DOMContentLoaded', () => {
     initMaintenancePage();
   }
   if (document.body.classList.contains('admin-page')) {
-    void initAdminPage();
+    const startManagerPage = () => {
+      if (window.SIGNAGE_MANAGER_READY && !window.SIGNAGE_MANAGER_PAGE_STARTED) {
+        window.SIGNAGE_MANAGER_PAGE_STARTED = true;
+        void initAdminPage();
+      }
+    };
+    window.addEventListener('signage-manager-authenticated', startManagerPage);
+    startManagerPage();
   }
 });

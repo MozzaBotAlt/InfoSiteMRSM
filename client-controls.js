@@ -12,6 +12,8 @@
     if (presses >= 5) {
       localStorage.removeItem('signage_token');
       localStorage.removeItem('signage_folder');
+      sessionStorage.removeItem('signage_manager_token');
+      sessionStorage.removeItem('signage_manager_folder');
       window.location.replace('/');
       return;
     }
